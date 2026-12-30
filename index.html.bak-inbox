@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuftragsRadar – Öffentliche Aufträge &amp; Sub-Chancen. Jeden Morgen um 07:05 Uhr.</title>
+  <meta name="description" content="Der einfache Ausschreibungsdienst für Handwerk, Gebäudedienste und Subunternehmer. 8 zentrale Vergabeportale, tausende öffentliche Vergabestellen – fertig vorgefiltert im Postfach." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --coal: #141615;
+      --coal-2: #1c1f1e;
+      --coal-3: #252928;
+      --coal-border: rgba(255, 255, 255, 0.09);
+      --canvas: #f3f4f1;
+      --surface: #ffffff;
+      --ink: #121514;
+      --ink-2: #4b5451;
+      --ink-3: #76807c;
+      --line: rgba(18, 21, 20, 0.09);
+      --line-strong: rgba(18, 21, 20, 0.16);
+      --mint: #1ce59b;
+      --mint-hover: #14cf8a;
+      --mint-deep: #0b7a53;
+      --mint-soft: #e6fbf3;
+      --teal: #2b7a88;
+      --teal-soft: #e7f3f5;
+      --orange: #e6612a;
+      --orange-soft: #fef0ea;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --font-hand: "Caveat", cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--coal);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .mono { font-family: var(--font-mono); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* REVEAL */
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* NAV */
+    header {
+      position: sticky; top: 0; z-index: 70;
+      background: rgba(20, 22, 21, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--coal-border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 74px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px;
+      text-decoration: none; color: #ffffff;
+    }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #ffffff; display: grid; place-items: center;
+    }
+    .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: #c5ceca; text-decoration: none; font-size: 14px; font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: #ffffff; }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit; font-weight: 700; font-size: 14.5px;
+      border-radius: 10px; padding: 12px 22px; text-decoration: none;
+      cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.18s ease, border-color 0.16s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-mint {
+      background: var(--mint); color: #0a1f17;
+      box-shadow: 0 8px 24px rgba(28, 229, 155, 0.24);
+    }
+    .btn-mint:hover {
+      background: var(--mint-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(28, 229, 155, 0.34);
+    }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.06); color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255,255,255,0.28); }
+    .btn-dark { background: var(--coal); color: #ffffff; }
+    .btn-dark:hover { background: #262a29; transform: translateY(-1px); }
+    .btn-outline-light {
+      background: #ffffff; color: var(--ink); border-color: var(--line-strong);
+    }
+    .btn-outline-light:hover { border-color: var(--ink); background: #fafafa; }
+    .btn-sm { padding: 9px 17px; font-size: 13.5px; border-radius: 8px; }
+
+    /* HERO */
+    .hero {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(28, 229, 155, 0.14), transparent 46%),
+        radial-gradient(circle at 85% 45%, rgba(43, 122, 136, 0.16), transparent 42%),
+        var(--coal);
+      color: #ffffff;
+      padding: 66px 0 92px;
+      position: relative;
+    }
+    .hero-top {
+      text-align: center; max-width: 800px; margin: 0 auto 54px;
+    }
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--mint); font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.4px; margin-bottom: 18px;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(28, 229, 155, 0.22);
+    }
+    h1 {
+      font-size: clamp(34px, 4.8vw, 56px);
+      line-height: 1.07; font-weight: 800; letter-spacing: -1.7px;
+      margin-bottom: 20px; color: #ffffff;
+    }
+    .hero-lead {
+      font-size: 17.5px; color: #b5bfbc; max-width: 650px; margin: 0 auto 30px;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px;
+    }
+    .hero-micro {
+      font-size: 13px; color: #8c9894;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px;
+    }
+    .hero-micro span::before { content: "✓ "; color: var(--mint); font-weight: 800; }
+
+    /* LAPTOP + IPHONE STAGE */
+    .stage-wrap {
+      position: relative;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 22px;
+      align-items: end;
+    }
+    .laptop-shell {
+      background: #0b0d0c;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    }
+    .laptop-screen {
+      background: #f5f6f4;
+      color: var(--ink);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .app-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .app-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 13.5px; color: var(--ink);
+    }
+    .app-tabs {
+      display: inline-flex; background: #eef0ed; padding: 3px; border-radius: 9px; gap: 3px;
+    }
+    .app-tab {
+      border: none; background: transparent; padding: 6px 12px; border-radius: 7px;
+      font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink-2);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .app-tab.active {
+      background: var(--coal); color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    }
+    .app-body { padding: 18px; }
+    .app-greet {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .app-greet h2 {
+      font-size: 21px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); margin-bottom: 2px;
+    }
+    .app-greet p { font-size: 12px; color: var(--ink-3); }
+    .kpi-row { display: flex; gap: 22px; flex-wrap: wrap; }
+    .kpi strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.6px; color: var(--ink); line-height: 1.1; }
+    .kpi span { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+
+    /* BENTO INSIDE LAPTOP */
+    .ui-panel { display: none; animation: fadeUp 0.25s ease; }
+    .ui-panel.active { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ui-col { display: flex; flex-direction: column; gap: 12px; }
+    .ui-card {
+      background: #ffffff; border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px 15px;
+    }
+    .ui-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; font-size: 12.5px; font-weight: 800; color: var(--ink);
+    }
+    .dot-label { display: inline-flex; align-items: center; gap: 7px; }
+    .dot-label i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+    .pill-mini {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    }
+    .pm-orange { background: var(--orange-soft); color: var(--orange); }
+    .pm-teal { background: var(--teal-soft); color: var(--teal); }
+    .pm-mint { background: var(--mint-soft); color: var(--mint-deep); }
+
+    .alert-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 9px; margin-bottom: 7px;
+      background: #f8f9f7; border: 1px solid rgba(18,21,20,0.06);
+      font-size: 12px;
+    }
+    .alert-row:last-child { margin-bottom: 0; }
+    .alert-row.hot {
+      background: linear-gradient(90deg, #e7f3f5 0%, #fef0ea 100%);
+      border-color: rgba(230, 97, 42, 0.22);
+    }
+    .alert-row strong { display: block; color: var(--ink); font-size: 12px; }
+    .alert-row small { color: var(--ink-3); font-size: 11px; }
+
+    .ui-dark-card {
+      background: #111312; color: #ffffff;
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .ui-dark-card small { display: block; font-size: 11px; color: #9aa5a1; margin-bottom: 3px; }
+    .ui-dark-card strong { font-size: 24px; font-weight: 800; letter-spacing: -0.8px; }
+    .ui-dark-card span { font-size: 11px; color: #9aa5a1; margin-left: 4px; }
+
+    .bars-wrap {
+      display: flex; align-items: flex-end; gap: 5px; height: 64px; margin: 12px 0 10px;
+    }
+    .bar {
+      flex: 1; border-radius: 3px 3px 1px 1px; background: #e3e6e3;
+      transition: height 0.4s ease;
+    }
+    .bar.fill { background: var(--teal); }
+    .bar.hi { background: var(--orange); }
+    .bar-foot {
+      display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3);
+    }
+    .bar-foot strong { color: var(--ink); font-size: 12.5px; }
+
+    .spark-meta {
+      display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px;
+    }
+    .spark-meta strong { font-size: 22px; font-weight: 800; letter-spacing: -0.6px; }
+    .spark-meta span { font-size: 11px; color: var(--ink-3); }
+
+    /* IPHONE SHELL RIGHT SIDE */
+    .phone-shell {
+      background: #0b0d0c;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 34px;
+      padding: 10px;
+      box-shadow: 0 30px 65px rgba(0, 0, 0, 0.6);
+      transform: translateY(10px);
+    }
+    .phone-screen {
+      background: #f5f6f4; color: var(--ink);
+      border-radius: 25px; overflow: hidden; padding: 14px 13px 15px;
+    }
+    .phone-notch {
+      width: 72px; height: 18px; border-radius: 999px;
+      background: #111312; margin: 0 auto 12px;
+    }
+    .phone-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--ink-3); margin-bottom: 8px;
+    }
+    .phone-title { font-size: 15px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }
+    .phone-mail {
+      background: #ffffff; border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px; margin-bottom: 9px;
+    }
+    .phone-mail:last-child { margin-bottom: 0; }
+    .phone-mail.accent { border-left: 3px solid var(--mint-deep); }
+    .phone-mail strong { display: block; font-size: 12px; line-height: 1.3; margin: 5px 0 4px; }
+    .phone-mail p { font-size: 11px; color: var(--ink-2); line-height: 1.4; }
+    .phone-btn {
+      display: block; text-align: center; margin-top: 10px;
+      background: var(--coal); color: #ffffff; text-decoration: none;
+      font-size: 11.5px; font-weight: 700; padding: 8px; border-radius: 8px;
+    }
+
+    /* SOURCE STRIP (8 QUELLEN) */
+    .source-strip {
+      background: #1a1d1c;
+      border-top: 1px solid var(--coal-border);
+      border-bottom: 1px solid var(--coal-border);
+      padding: 26px 0;
+    }
+    .source-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 20px; margin-bottom: 14px;
+    }
+    .source-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--mint); }
+    .source-sub { font-size: 13px; color: #9aa5a1; }
+    .source-pills { display: flex; flex-wrap: wrap; gap: 9px; }
+    .src {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      color: #edf2f0; font-size: 12.5px; font-weight: 600;
+      padding: 7px 12px; border-radius: 9px;
+    }
+    .src span { color: #8c9894; font-weight: 500; margin-left: 4px; font-size: 11.5px; }
+
+    /* LIGHT ARCHITECTURAL SECTIONS */
+    .light-zone { background: var(--canvas); color: var(--ink); }
+    section { padding: 88px 0; }
+    .sec-head { max-width: 680px; margin-bottom: 44px; }
+    .sec-head.center { text-align: center; margin: 0 auto 44px; }
+    .kicker {
+      display: inline-block; font-size: 12px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--teal); margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 800; letter-spacing: -1.1px; line-height: 1.1; margin-bottom: 12px;
+    }
+    .sec-head p { font-size: 16px; color: var(--ink-2); }
+
+    /* TWO TRACKS BENTO */
+    .track-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .track-card {
+      border-radius: 22px; padding: 34px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .track-card:hover { transform: translateY(-3px); }
+    .track-white {
+      background: #ffffff; border: 1px solid var(--line);
+      box-shadow: 0 12px 30px rgba(18, 21, 20, 0.04);
+    }
+    .track-coal {
+      background: var(--coal); color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 22px 48px rgba(18, 21, 20, 0.16);
+      background-image: radial-gradient(circle at 88% 12%, rgba(28, 229, 155, 0.16), transparent 46%);
+    }
+    .track-card h3 { font-size: 25px; font-weight: 800; letter-spacing: -0.6px; margin: 12px 0 8px; }
+    .track-white p { color: var(--ink-2); font-size: 15px; }
+    .track-coal p { color: #b5bfbc; font-size: 15px; }
+    .checks { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .checks li { font-size: 14.5px; padding-left: 24px; position: relative; }
+    .track-white .checks li { color: var(--ink-2); }
+    .track-coal .checks li { color: #d6dfdc; }
+    .checks li::before {
+      content: "✓"; position: absolute; left: 0; font-weight: 800; color: var(--mint-deep);
+    }
+    .track-coal .checks li::before { color: var(--mint); }
+
+    .mini-metric {
+      border-radius: 14px; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .track-white .mini-metric { background: #f4f6f4; border: 1px solid var(--line); }
+    .track-coal .mini-metric { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+    .mini-metric strong { display: block; font-size: 14px; }
+    .mini-metric small { font-size: 12px; opacity: 0.75; }
+
+    /* GEWERKE */
+    .trades-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .trade-card {
+      background: #ffffff; border: 1px solid var(--line);
+      border-radius: 18px; padding: 24px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .trade-card:hover {
+      transform: translateY(-3px); border-color: var(--teal);
+      box-shadow: 0 14px 28px rgba(18, 21, 20, 0.06);
+    }
+    .trade-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .trade-ico {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: #f2f5f4; color: var(--coal); display: grid; place-items: center;
+    }
+    .trade-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
+    .trade-card p { font-size: 13.5px; color: var(--ink-2); }
+
+    /* DARK PRICING SECTION (GOLDILOCKS 15 / 29 / 79) */
+    .pricing-section {
+      background: var(--coal); color: #ffffff;
+      padding: 96px 0 92px;
+      position: relative;
+    }
+    .pricing-section .kicker { color: var(--mint); }
+    .pricing-section .sec-head p { color: #b5bfbc; }
+
+    .billing-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      margin: 0 auto 48px; position: relative;
+    }
+    .hand-note {
+      display: inline-flex; align-items: flex-end; gap: 6px;
+      margin-bottom: 6px; margin-left: -120px;
+      color: var(--mint); font-family: var(--font-hand);
+      font-size: 24px; font-weight: 700; line-height: 1;
+    }
+    .billing-switch {
+      display: inline-grid; grid-template-columns: 1fr 1fr;
+      background: var(--coal-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 6px; gap: 6px;
+      width: min(500px, 100%);
+    }
+    .bill-btn {
+      border: none; background: transparent; color: #b5bfbc;
+      padding: 15px 16px; border-radius: 10px;
+      font-family: inherit; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .bill-btn:hover { color: #ffffff; }
+    .bill-btn.active {
+      background: var(--mint); color: #0a1f17;
+      box-shadow: 0 6px 20px rgba(28, 229, 155, 0.25);
+    }
+    .save-pill {
+      font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px;
+      background: var(--coal); color: #ffffff; letter-spacing: 0.3px;
+    }
+    .bill-sub { margin-top: 10px; font-size: 12.5px; color: #8c9894; }
+
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch;
+    }
+    .plan-card {
+      background: #ffffff; color: var(--ink);
+      border-radius: 22px; padding: 30px 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .plan-card:hover { transform: translateY(-4px); }
+    .plan-card.popular {
+      border-color: var(--mint);
+      box-shadow: 0 24px 55px rgba(28, 229, 155, 0.18);
+      position: relative;
+    }
+    .plan-illus {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: #eef9f4; color: var(--mint-deep);
+      display: grid; place-items: center; margin-bottom: 18px;
+    }
+    .plan-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .plan-head h3 { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; }
+    .pop-badge {
+      background: var(--mint); color: #0a1f17;
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      padding: 4px 9px; border-radius: 6px; letter-spacing: 0.4px;
+    }
+    .plan-desc { font-size: 13.5px; color: var(--ink-2); margin-bottom: 18px; min-height: 42px; }
+    .plan-price {
+      display: flex; align-items: baseline; gap: 6px;
+      padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .plan-price strong { font-size: 40px; font-weight: 800; letter-spacing: -1.4px; }
+    .plan-price span { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .plan-list li { font-size: 13.5px; color: var(--ink-2); padding-left: 22px; position: relative; }
+    .plan-list li::before {
+      content: "✓"; position: absolute; left: 0; font-weight: 800; color: var(--mint-deep);
+    }
+
+    /* FORM SECTION */
+    .form-box {
+      background: #ffffff; border: 1px solid var(--line);
+      border-radius: 24px; padding: 40px;
+      display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 40px;
+      box-shadow: 0 20px 50px rgba(18, 21, 20, 0.06);
+    }
+    .form-side {
+      background: var(--coal); color: #ffffff; border-radius: 18px; padding: 30px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .form-side h3 { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; margin: 10px 0; }
+    .form-side p { font-size: 14.5px; color: #b5bfbc; margin-bottom: 18px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 12px 13px; border: 1px solid var(--line-strong);
+      border-radius: 10px; font-family: inherit; font-size: 14px; color: var(--ink); background: #ffffff;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--mint-deep); box-shadow: 0 0 0 3px rgba(28, 229, 155, 0.2);
+    }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .form-note { font-size: 12px; color: var(--ink-3); margin-top: 10px; }
+    #copyFeedback {
+      display: none; margin-top: 12px; padding: 11px 14px; border-radius: 9px;
+      background: var(--mint-soft); border: 1px solid #9be7cb; color: #065f46;
+      font-size: 13px; font-weight: 700;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--coal); color: #8c9894;
+      border-top: 1px solid var(--coal-border);
+      padding: 46px 0 42px; font-size: 13px;
+    }
+    .foot-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      padding-bottom: 22px; margin-bottom: 22px; border-bottom: 1px solid var(--coal-border);
+    }
+    .foot-legal { font-size: 12px; line-height: 1.65; color: #75817d; }
+    .foot-legal strong { color: #d5dfdc; }
+
+    /* FLOATING SUPPORT BUBBLE */
+    .chat-bubble {
+      position: fixed; right: 20px; bottom: 20px; z-index: 80;
+      background: #ffffff; color: var(--ink);
+      border: 1px solid rgba(18, 21, 20, 0.12);
+      border-radius: 16px; padding: 13px 16px; max-width: 300px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+      display: flex; align-items: flex-start; gap: 11px;
+      animation: fadeUp 0.5s ease 0.8s both;
+    }
+    .chat-avatar {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      background: var(--coal); color: var(--mint);
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+    .chat-bubble p { font-size: 12.5px; color: var(--ink); line-height: 1.4; }
+    .chat-bubble a { color: var(--mint-deep); font-weight: 700; text-decoration: none; font-size: 12px; display: inline-block; margin-top: 4px; }
+    .chat-close {
+      background: none; border: none; color: var(--ink-3); cursor: pointer;
+      font-size: 16px; line-height: 1; padding: 0 0 0 4px;
+    }
+
+    @media (max-width: 980px) {
+      .stage-wrap, .ui-panel.active, .track-grid, .trades-grid, .plans-grid, .form-box, .field-row {
+        grid-template-columns: 1fr;
+      }
+      .phone-shell { max-width: 320px; margin: 0 auto; transform: none; }
+      .nav-links { display: none; }
+      .hand-note { margin-left: 0; }
+      .form-box { padding: 24px; }
+      .chat-bubble { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="brand" href="#">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 18C4 10.268 10.268 4 18 4" stroke="#141615" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M9.5 18C9.5 13.3056 13.3056 9.5 18 9.5" stroke="#2B7A88" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="17.5" cy="17.5" r="2.8" fill="#1CE59B"/>
+        </svg>
+      </span>
+      <span class="brand-name">AuftragsRadar</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#wege">Direkt &amp; Sub</a>
+      <a href="#gewerke">Gewerke</a>
+      <a href="#preise">Preise</a>
+    </nav>
+
+    <div class="nav-right">
+      <a href="#kostprobe" class="btn btn-mint btn-sm">7 Tage gratis testen</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-top">
+      <div class="hero-kicker">
+        <span class="live-dot"></span>
+        Für Handwerk, Gebäudedienste &amp; Subunternehmer &bull; Täglich 07:05 Uhr
+      </div>
+      <h1>Öffentliche Aufträge in 2 Minuten prüfen – statt 8 Portale durchsuchen.</h1>
+      <p class="hero-lead">
+        Kein Portal-Login, keine komplizierten Suchmasken. Jeden Morgen landen nur geprüfte Ausschreibungen und frische GU-Zuschläge aus Ihrer Region direkt im Postfach – für Chef und Büro.
+      </p>
+      <div class="hero-actions">
+        <a href="#kostprobe" class="btn btn-mint">7 Tage kostenlos testen &rarr;</a>
+        <a href="#preise" class="btn btn-ghost-dark">Tarife ab 15 &euro; ansehen</a>
+      </div>
+      <div class="hero-micro">
+        <span>8 zentrale Vergabeportale &bull; tausende Vergabestellen</span>
+        <span>Abgelaufene Fristen &amp; Planungsbüros raus</span>
+        <span>1&times; kostenlos pro Betrieb</span>
+      </div>
+    </div>
+
+    <!-- DESKTOP + SMARTPHONE SHOWCASE -->
+    <div class="stage-wrap">
+      <div class="laptop-shell">
+        <div class="laptop-screen">
+          <div class="app-topbar">
+            <div class="app-brand">
+              <span style="width:10px;height:10px;border-radius:3px;background:#141615;display:inline-block;"></span>
+              AuftragsRadar &bull; Morgen-Briefing
+            </div>
+            <div class="app-tabs" role="tablist">
+              <button class="app-tab active" type="button" data-tab="direkt">Direkt-Lose</button>
+              <button class="app-tab" type="button" data-tab="sub">Subunternehmer</button>
+              <button class="app-tab" type="button" data-tab="check">PDF-Check</button>
+            </div>
+          </div>
+
+          <div class="app-body">
+            <div class="app-greet">
+              <div>
+                <h2>Guten Morgen, Meisterbetrieb</h2>
+                <p>Heutige Auswertung aus 8 Vergabeportalen &bull; Stand 07:05 Uhr</p>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi"><strong class="mono">14</strong><span>Offene Lose</span></div>
+                <div class="kpi"><strong class="mono" style="color:var(--orange);">3</strong><span>Frist &le; 7 Tage</span></div>
+                <div class="kpi"><strong class="mono">2,8 Mio &euro;</strong><span>GU-Zuschläge</span></div>
+              </div>
+            </div>
+
+            <!-- TAB 1: DIREKT -->
+            <div class="ui-panel active" id="ui-direkt">
+              <div class="ui-col">
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span class="dot-label"><i style="background:var(--teal);"></i> Fristen &amp; Top-Treffer</span>
+                    <span class="pill-mini pm-orange">2 neu heute</span>
+                  </div>
+                  <div class="alert-row hot">
+                    <div>
+                      <strong>Unterhaltsreinigung 12 Schulen (4 Jahre)</strong>
+                      <small>Stadt Frankfurt &bull; Rahmenvertrag &bull; HAD + DTVP</small>
+                    </div>
+                    <span class="pill-mini pm-orange mono">6 Tage</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>Heizung &amp; Lüftung Gesamtschule Nord</strong>
+                      <small>Hochbauamt &bull; Wärmepumpen-Kaskade &bull; VOB/A</small>
+                    </div>
+                    <span class="pill-mini pm-teal mono">18 Tage</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>PV-Anlage 120 kWp städt. Betriebshof</strong>
+                      <small>evergabe.nrw.de &bull; Komplett-Montage</small>
+                    </div>
+                    <span class="pill-mini pm-mint mono">21 Tage</span>
+                  </div>
+                </div>
+
+                <div class="ui-dark-card">
+                  <div>
+                    <small>Tägliche Vorfilterung (KI-Prüfung)</small>
+                    <strong class="mono">84 %</strong><span>Streuverlust vorab aussortiert</span>
+                  </div>
+                  <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+                    <circle cx="23" cy="23" r="18" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5"/>
+                    <circle cx="23" cy="23" r="18" fill="none" stroke="#1CE59B" stroke-width="5" stroke-dasharray="95 113" stroke-linecap="round" transform="rotate(-90 23 23)"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="ui-col">
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span>Treffer nach Quellen (7 Tage)</span>
+                    <span class="mono" style="font-size:11px;color:var(--ink-3);">8 Portale aktiv</span>
+                  </div>
+                  <div style="font-size:24px;font-weight:800;letter-spacing:-0.8px;">64 <span style="font-size:12px;font-weight:600;color:var(--ink-3);">geprüfte Aufträge</span></div>
+                  <div class="bars-wrap" aria-hidden="true">
+                    <div class="bar fill" style="height:42%;"></div>
+                    <div class="bar fill" style="height:68%;"></div>
+                    <div class="bar fill" style="height:55%;"></div>
+                    <div class="bar fill" style="height:82%;"></div>
+                    <div class="bar hi" style="height:96%;"></div>
+                    <div class="bar fill" style="height:74%;"></div>
+                    <div class="bar fill" style="height:60%;"></div>
+                    <div class="bar fill" style="height:48%;"></div>
+                    <div class="bar" style="height:40%;"></div>
+                    <div class="bar" style="height:30%;"></div>
+                  </div>
+                  <div class="bar-foot">
+                    <div><strong>Bund + DTVP</strong><br />38 Treffer</div>
+                    <div style="text-align:right;"><strong>Länderportale</strong><br />26 Treffer</div>
+                  </div>
+                </div>
+
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span>Fristen-Verlauf</span>
+                    <span style="font-size:11px;color:var(--mint-deep);font-weight:700;">Keine abgelaufen</span>
+                  </div>
+                  <svg viewBox="0 0 260 54" width="100%" height="54" fill="none" aria-hidden="true">
+                    <path d="M4 42 C35 38, 52 18, 86 24 C120 30, 145 10, 185 16 C215 20, 235 8, 256 12" stroke="#2B7A88" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M4 46 C45 44, 72 34, 110 38 C148 42, 180 26, 215 30 C235 32, 246 22, 256 24" stroke="#E6612A" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+                  </svg>
+                  <div class="spark-meta">
+                    <strong class="mono">07:05</strong>
+                    <span>Automatischer Versand jeden Morgen</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: SUBUNTERNEHMER -->
+            <div class="ui-panel" id="ui-sub">
+              <div class="ui-col">
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span class="dot-label"><i style="background:var(--orange);"></i> Frische GU-Zuschläge (Sub-Chancen)</span>
+                    <span class="pill-mini pm-orange">Ex-Post</span>
+                  </div>
+                  <div class="alert-row hot">
+                    <div>
+                      <strong>Neubau Sporthalle Darmstadt (2,8 Mio. &euro;)</strong>
+                      <small>Auswärtiger Generalunternehmer &bull; sucht lokale Nachunternehmer</small>
+                    </div>
+                    <span class="pill-mini pm-orange">HEUTE</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>Sanierung Verwaltungsgebäude Bochum</strong>
+                      <small>Hauptauftrag vergeben &bull; SHK, Elektro &amp; Maler gefragt</small>
+                    </div>
+                    <span class="pill-mini pm-teal">NRW</span>
+                  </div>
+                </div>
+
+                <div class="ui-dark-card">
+                  <div>
+                    <small>Direkt startklar für 1–5-Mann-Betriebe</small>
+                    <strong>4-Zeilen-Vorlage</strong><span>für den Bauleiter direkt dabei</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ui-col">
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span>Kleine Direkt-Lose ohne Umsatz-Hürde</span>
+                    <span class="pill-mini pm-mint">VOB/A</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>Maler- &amp; Bodenarbeiten Kita Südpark</strong>
+                      <small>1 Objekt &bull; überschaubares LV &bull; keine Konzern-Referenz nötig</small>
+                    </div>
+                    <span class="pill-mini pm-mint mono">11 Tage</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>Grünpflege &amp; Heckenschnitt Bauhof West</strong>
+                      <small>Einzellos &bull; Ausführung im Umkreis 25 km</small>
+                    </div>
+                    <span class="pill-mini pm-teal mono">15 Tage</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: PDF-CHECK -->
+            <div class="ui-panel" id="ui-check">
+              <div class="ui-col">
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span class="dot-label"><i style="background:var(--orange);"></i> K.-o.-Kriterien &amp; Risiken</span>
+                    <span class="mono" style="font-size:11px;color:var(--ink-3);">84 Seiten PDF</span>
+                  </div>
+                  <div class="alert-row hot">
+                    <div>
+                      <strong>Seite 34: 3 öffentliche Referenzen Pflicht</strong>
+                      <small>Letzte 5 Jahre, jeweils ab 60.000 &euro; netto – sonst Ausschluss</small>
+                    </div>
+                    <span class="pill-mini pm-orange">K.-O.</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>Widerspruch im Bauzeitenplan erkannt</strong>
+                      <small>Start S. 6 (01.03.) weicht von S. 51 (15.03.) ab</small>
+                    </div>
+                    <span class="pill-mini pm-teal">FRAGE</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ui-col">
+                <div class="ui-card">
+                  <div class="ui-card-head">
+                    <span>Pflicht-Formblätter Checkliste</span>
+                    <span class="pill-mini pm-mint">5 erkannt</span>
+                  </div>
+                  <div class="alert-row">
+                    <div>
+                      <strong>Angebotsschreiben (213) &amp; Eignung (124)</strong>
+                      <small>Unterschrift + Tariftreue + Unbedenklichkeit erforderlich</small>
+                    </div>
+                    <span class="pill-mini pm-mint">LISTE</span>
+                  </div>
+                </div>
+                <div class="ui-dark-card">
+                  <div>
+                    <small>Einfach PDF auf unsere Mail zurücksenden</small>
+                    <strong>Vorprüfung</strong><span>inkl. fertiger Bieterfragen</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMARTPHONE MOCKUP RIGHT -->
+      <div class="phone-shell" aria-label="Handy-Vorschau">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="phone-head">
+            <strong style="color:var(--ink);">07:05</strong>
+            <span>AuftragsRadar Mail</span>
+          </div>
+          <div class="phone-title">3 neue Treffer heute</div>
+
+          <div class="phone-mail accent">
+            <span class="pill-mini pm-orange mono">NOCH 6 TAGE</span>
+            <strong>Unterhaltsreinigung 12 Objekte</strong>
+            <p>Stadt Frankfurt &bull; 4-Jahres-Rahmenvertrag</p>
+          </div>
+
+          <div class="phone-mail">
+            <span class="pill-mini pm-teal">SUB-CHANCE</span>
+            <strong>GU-Zuschlag Sporthalle (2,8 Mio.)</strong>
+            <p>Auswärtiger GU sucht regionale Nachunternehmer</p>
+          </div>
+
+          <a class="phone-btn" href="#kostprobe">Eigene Kostprobe testen &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 AKTIVE QUELLEN -->
+<div class="source-strip">
+  <div class="container">
+    <div class="source-top">
+      <span class="source-label">8 zentrale Vergabeportale live angebunden</span>
+      <span class="source-sub">Deckt tausende öffentliche Vergabestellen (Bund, Länder, Kommunen, Schulen &amp; Kliniken) ab</span>
+    </div>
+    <div class="source-pills">
+      <div class="src">oeffentlichevergabe.de <span>Bund</span></div>
+      <div class="src">DTVP.de <span>Bundesweit</span></div>
+      <div class="src">HAD.de <span>Hessen</span></div>
+      <div class="src">evergabe.nrw.de <span>NRW</span></div>
+      <div class="src">vergabe-westfalen.de <span>Westfalen</span></div>
+      <div class="src">vergabe.rlp.de <span>Rheinland-Pfalz</span></div>
+      <div class="src">vergabe.niedersachsen.de <span>Niedersachsen</span></div>
+      <div class="src">vergabemarktplatz.brandenburg.de <span>Brandenburg</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHT ARCHITECTURAL ZONE -->
+<div class="light-zone">
+  <section id="wege">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="kicker">Zwei Wege zum Auftrag</span>
+        <h2>Für etablierte Meisterbetriebe – und für Subunternehmer</h2>
+        <p>Große öffentliche Ausschreibungen haben oft hohe Umsatz-Hürden. Deshalb verbinden wir Direkt-Ausschreibungen mit einem eigenen Subunternehmer-Radar.</p>
+      </div>
+
+      <div class="track-grid">
+        <div class="track-card track-white reveal">
+          <div>
+            <span class="pill-mini pm-teal">Für Direkt-Bieter</span>
+            <h3>Direkt-Ausschreibungen</h3>
+            <p>Sie bieten direkt bei Städten, Schulen, Kliniken und Behörden mit – ohne jeden Tag acht verschiedene Portale durchzusuchen.</p>
+            <ul class="checks">
+              <li>Alle relevanten VOB- &amp; VOL/UVgO-Lose aus Ihrem Einsatzgebiet</li>
+              <li>Vorfilterung sortiert Planungsbüros, reine Lieferungen &amp; alte Fristen aus</li>
+              <li>Top-Treffer, Rahmenverträge und knappe Fristen auf einen Blick</li>
+            </ul>
+          </div>
+          <div class="mini-metric">
+            <div>
+              <strong>Kein Login, keine Suchmasken</strong>
+              <small>Änderungswunsch? Einfach kurz auf die E-Mail antworten.</small>
+            </div>
+            <span class="mono" style="font-weight:800;color:var(--teal);font-size:18px;">07:05</span>
+          </div>
+        </div>
+
+        <div class="track-card track-coal reveal">
+          <div>
+            <span class="pill-mini pm-orange">Für Kleinbetriebe &amp; Nachunternehmer</span>
+            <h3>Subunternehmer-Radar</h3>
+            <p>Direkt zu gewerblichen und öffentlichen Großbaustellen – statt auf anonymen Privatkunden-Börsen um den niedrigsten Preis zu kämpfen.</p>
+            <ul class="checks">
+              <li><strong>Frische GU-Zuschläge:</strong> Wer hat gerade in Ihrer Region gewonnen?</li>
+              <li><strong>Kleine Fachlose:</strong> Überschaubare Aufträge zum direkten Mitbieten</li>
+              <li><strong>Sachliche Vorlage:</strong> In 2 Minuten direkt beim Bauleiter anfragen</li>
+            </ul>
+          </div>
+          <div class="mini-metric">
+            <div>
+              <strong>Direkter B2B-Zugang statt Privatkunden-Börsen</strong>
+              <small>Auswertung echter Zuschläge (Ex-Post) in Ihrem Umkreis.</small>
+            </div>
+            <span class="mono" style="font-weight:800;color:var(--mint);font-size:18px;">SUB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gewerke" style="padding-top:12px;">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="kicker">6 Praxis-Gewerke</span>
+        <h2>Filter, die echtes Handwerk von Papierkram unterscheiden</h2>
+        <p>Jedes Gewerk hat ein eigenes Prüfprofil – damit Sie Baustellen und Verträge bekommen statt Ingenieur-Gutachten.</p>
+      </div>
+
+      <div class="trades-grid">
+        <div class="trade-card reveal">
+          <div class="trade-top">
+            <div class="trade-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <span class="pill-mini pm-teal mono">VOB / TGA</span>
+          </div>
+          <h3>SHK &amp; Haustechnik</h3>
+          <p>Heizung, Sanitär, Lüftung, Klima, Wärmepumpen und kommunale Wartungsverträge.</p>
+        </div>
+
+        <div class="trade-card reveal">
+          <div class="trade-top">
+            <div class="trade-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+            </div>
+            <span class="pill-mini pm-mint mono">RAHMENVERTRAG</span>
+          </div>
+          <h3>Gebäudereinigung</h3>
+          <p>Unterhalts-, Glas-, Grund- und Sonderreinigung für Schulen, Ämter und Kliniken.</p>
+        </div>
+
+        <div class="trade-card reveal">
+          <div class="trade-top">
+            <div class="trade-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <span class="pill-mini pm-orange mono">PV &amp; ELT</span>
+          </div>
+          <h3>Elektrotechnik</h3>
+          <p>Stark- &amp; Schwachstrom, Beleuchtung, Photovoltaik, Wallboxen und Brandmeldeanlagen.</p>
+        </div>
+
+        <div class="trade-card reveal">
+          <div class="trade-top">
+            <div class="trade-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3M12 8a4 4 0 1 0-4-4"/></svg>
+            </div>
+            <span class="pill-mini pm-mint mono">PFLEGE</span>
+          </div>
+          <h3>GaLaBau &amp; Grünpflege</h3>
+          <p>Außenanlagen, Spielplatzbau, Pflaster- und Zaunarbeiten, Baumpflege &amp; Winterdienst.</p>
+        </div>
+
+        <div class="trade-card reveal">
+          <div class="trade-top">
+            <div class="trade-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 3H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/><path d="M12 11v10"/></svg>
+            </div>
+            <span class="pill-mini pm-teal mono">AUSBAU</span>
+          </div>
+          <h3>Maler &amp; Lackierer</h3>
+          <p>Maler-, Tapezier- und Putzarbeiten, Fassadensanierung, WDVS und Bodenbeläge.</p>
+        </div>
+
+        <div class="trade-card reveal">
+          <div class="trade-top">
+            <div class="trade-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <span class="pill-mini pm-orange mono">&sect; 34a</span>
+          </div>
+          <h3>Sicherheitsdienst</h3>
+          <p>Objektschutz, Pforten-, Empfangs-, Streifen- und Ordnungsdienste für Behörden.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DARK PRICING SECTION (15 / 29 / 79) -->
+<section id="preise" class="pricing-section">
+  <div class="container">
+    <div class="sec-head center reveal">
+      <span class="kicker">Fairer Preis. Volle Leistung.</span>
+      <h2>Weniger als eine halbe Arbeitsstunde im Monat</h2>
+      <p>Starten Sie mit 7 Tagen kostenloser Kostprobe (einmalig pro Unternehmen). Wenn es nicht passt, endet der Test automatisch.</p>
+    </div>
+
+    <div class="billing-wrap reveal">
+      <div class="hand-note">
+        <svg width="34" height="28" viewBox="0 0 36 30" fill="none" style="transform:translateY(6px);" aria-hidden="true">
+          <path d="M32 5C20 4 12 10 9 24M9 24L4 17M9 24L16 19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Im Jahresabo nur 25 &euro; / Monat</span>
+      </div>
+      <div class="billing-switch" role="group" aria-label="Abrechnungszeitraum wählen">
+        <button class="bill-btn active" type="button" data-cycle="monthly">
+          Monatlich kündbar
+        </button>
+        <button class="bill-btn" type="button" data-cycle="yearly">
+          Jahres-Abo <span class="save-pill">SPARE ~15%</span>
+        </button>
+      </div>
+      <div class="bill-sub" id="billHint">Maximale Flexibilität &bull; Monatlich kündbar, alle Preise zzgl. MwSt. (B2B)</div>
+    </div>
+
+    <div class="plans-grid">
+      <!-- PLAN 1: EINSTIEG (15 €) -->
+      <div class="plan-card reveal">
+        <div>
+          <div class="plan-illus">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="plan-head">
+            <h3>Einstieg</h3>
+          </div>
+          <p class="plan-desc">Zum Reinschnuppern: die wöchentliche Übersicht für 1 Gewerk und 1 Bundesland.</p>
+          <div class="plan-price">
+            <strong class="price-val" data-monthly="15" data-yearly="12">15 &euro;</strong>
+            <span>/ Monat</span>
+          </div>
+          <ul class="plan-list">
+            <li>1&times; pro Woche (Montags-Übersicht)</li>
+            <li>Offene Direkt-Ausschreibungen</li>
+            <li>1 Bundesland &amp; 1 Gewerk</li>
+            <li>1 E-Mail-Empfänger</li>
+          </ul>
+        </div>
+        <a href="#kostprobe" class="btn btn-outline-light" style="width:100%;" onclick="waehleTarif('Einstieg (15 € / Monat)')">7 Tage gratis testen</a>
+      </div>
+
+      <!-- PLAN 2: KOMPLETT (29 € / 25 € JAHRESABO) -->
+      <div class="plan-card popular reveal">
+        <div>
+          <div class="plan-illus" style="background:#dffaf0;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="plan-head">
+            <h3>Komplett</h3>
+            <span class="pop-badge">Am beliebtesten</span>
+          </div>
+          <p class="plan-desc">Alles, was Handwerker und Subunternehmer im Alltag brauchen – jeden Morgen um 07:05 Uhr.</p>
+          <div class="plan-price">
+            <strong class="price-val" data-monthly="29" data-yearly="25">29 &euro;</strong>
+            <span>/ Monat</span>
+          </div>
+          <ul class="plan-list">
+            <li><strong>Täglich 07:05 Uhr</strong> aus allen 8 Vergabeportalen</li>
+            <li><strong>Direkt-Lose + Subunternehmer-Radar</strong> (GU-Zuschläge &amp; kleine Lose)</li>
+            <li>KI-Kurzfassung, Frist-Countdown &amp; Streuverlust-Filter</li>
+            <li>Bis zu <strong>3 Empfänger</strong> (Chef + Büro) ohne Aufpreis</li>
+            <li>Profil-Anpassung einfach per E-Mail-Antwort</li>
+          </ul>
+        </div>
+        <a href="#kostprobe" class="btn btn-mint" style="width:100%;" onclick="waehleTarif('Komplett (29 € / Monat)')">7 Tage gratis testen &rarr;</a>
+      </div>
+
+      <!-- PLAN 3: BETRIEB / PRO (79 €) -->
+      <div class="plan-card reveal">
+        <div>
+          <div class="plan-illus" style="background:#eef4f5;color:var(--teal);">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+          </div>
+          <div class="plan-head">
+            <h3>Betrieb Pro</h3>
+          </div>
+          <p class="plan-desc">Für größere Betriebe mit mehreren Gewerken, deutschlandweiter Suche und PDF-Prüfung.</p>
+          <div class="plan-price">
+            <strong class="price-val" data-monthly="79" data-yearly="65">79 &euro;</strong>
+            <span>/ Monat</span>
+          </div>
+          <ul class="plan-list">
+            <li>Alles aus <strong>Komplett</strong></li>
+            <li><strong>Deutschlandweit</strong> &amp; bis zu <strong>3 Gewerke</strong></li>
+            <li><strong>Team unbegrenzt</strong> (Geschäftsführung, Kalkulation, Bauleitung)</li>
+            <li><strong>5&times; PDF-Vorprüfung / Monat</strong> (K.-o.-Kriterien, Formblätter &amp; Bieterfragen)</li>
+          </ul>
+        </div>
+        <a href="#kostprobe" class="btn btn-dark" style="width:100%;" onclick="waehleTarif('Betrieb Pro (79 € / Monat)')">Unverbindlich testen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHT FORM SECTION -->
+<div class="light-zone">
+  <section id="kostprobe">
+    <div class="container">
+      <div class="form-box reveal">
+        <div class="form-side">
+          <div>
+            <span class="pill-mini pm-mint">Kein Risiko</span>
+            <h3>7 Tage echte Treffer aus Ihrer Region</h3>
+            <p>Prüfen Sie in Ruhe im eigenen Postfach, ob passende Aufträge dabei sind. Nach 7 Tagen stoppt der Versand automatisch, falls Sie nicht weitermachen möchten.</p>
+            <ul class="checks" style="color:#d6dfdc;">
+              <li>Erste echte Ausschreibungen innerhalb von 24 Stunden</li>
+              <li>Einmalig kostenlos pro Unternehmen (kurze B2B-Prüfung)</li>
+              <li>Persönlicher Ansprechpartner aus Frankfurt am Main</li>
+            </ul>
+          </div>
+          <div style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);font-size:12.5px;color:#8c9894;">
+            Nur für Gewerbetreibende &amp; Unternehmen (B2B)
+          </div>
+        </div>
+
+        <form id="leadForm">
+          <h3 style="font-size:22px;font-weight:800;margin-bottom:6px;letter-spacing:-0.4px;">Kostenlose Kostprobe anfordern</h3>
+          <p style="font-size:14px;color:var(--ink-2);margin-bottom:22px;">Kurz ausfüllen – wir richten Ihr Prüfprofil persönlich ein.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="firma">Firmenname *</label>
+              <input id="firma" type="text" placeholder="z. B. Meisterbetrieb Müller GmbH" required />
+            </div>
+            <div class="field">
+              <label for="name">Ihr Name *</label>
+              <input id="name" type="text" placeholder="Vor- und Nachname" required />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="modus">Gewünschter Tarif *</label>
+              <select id="modus" required>
+                <option value="Komplett (29 € / Monat)" selected>Komplett (29 &euro; / Monat – Täglich + Sub)</option>
+                <option value="Einstieg (15 € / Monat)">Einstieg (15 &euro; / Monat – Wöchentlich)</option>
+                <option value="Betrieb Pro (79 € / Monat)">Betrieb Pro (79 &euro; / Monat – inkl. PDF-Check)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gewerk">Hauptgewerk *</label>
+              <select id="gewerk" required>
+                <option value="SHK">SHK (Heizung / Sanitär / Klima)</option>
+                <option value="Gebäudereinigung">Gebäudereinigung</option>
+                <option value="Elektrotechnik">Elektrotechnik</option>
+                <option value="GaLaBau">GaLaBau &amp; Grünpflege</option>
+                <option value="Maler & Lackierer">Maler &amp; Lackierer</option>
+                <option value="Sicherheitsdienst">Sicherheitsdienst</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="region">Region / PLZ-Gebiet *</label>
+              <input id="region" type="text" placeholder="z. B. Hessen, PLZ 60–65" required />
+            </div>
+            <div class="field">
+              <label for="email">Geschäftliche E-Mail *</label>
+              <input id="email" type="email" placeholder="info@ihr-betrieb.de" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-mint">Kostprobe per E-Mail anfordern &rarr;</button>
+            <button type="button" id="copyBtn" class="btn btn-outline-light">Anfrage kopieren</button>
+          </div>
+          <div class="form-note">Kein automatisches Abo. Angebot richtet sich ausschließlich an Gewerbetreibende (B2B).</div>
+          <div id="copyFeedback"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="foot-top">
+      <div>
+        <strong style="color:#ffffff;font-size:16px;">AuftragsRadar</strong> &ndash; Öffentliche Aufträge. Geprüft im Postfach.
+      </div>
+      <div>
+        Kontakt: <a id="footerMail" href="mailto:kontakt@auftragsradar.de" style="color:var(--mint);font-weight:700;text-decoration:none;">kontakt@auftragsradar.de</a>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <strong>Impressum &amp; Datenschutz (vor dem ersten Kundenkontakt ausfüllen):</strong><br />
+      [Ihr vollständiger Name / Firmenname] &bull; [Straße &amp; Hausnummer] &bull; [PLZ Ort, Deutschland] &bull; E-Mail: [Ihre E-Mail] &bull; Telefon: [Ihre Telefonnummer].<br />
+      Diese Website setzt keine Tracking-Cookies. Bei Kontaktaufnahme per E-Mail werden Ihre Angaben ausschließlich zur Bearbeitung Ihrer Anfrage verarbeitet (Art. 6 Abs. 1 lit. b DSGVO). Alle Preisangaben richten sich ausschließlich an Unternehmer i. S. d. &sect; 14 BGB (zzgl. gesetzl. MwSt.).
+    </div>
+  </div>
+</footer>
+
+<!-- PERSOENLICHE BUBBLE UNTEN RECHTS -->
+<div class="chat-bubble" id="chatBubble">
+  <div class="chat-avatar">AR</div>
+  <div>
+    <p><strong>Kurze Frage zu Ihrem Gewerk?</strong> Wir prüfen vorab kostenlos, was in Ihrer Region gerade offen ist.</p>
+    <a href="#kostprobe">Beispiel-Treffer anfordern &rarr;</a>
+  </div>
+  <button class="chat-close" type="button" aria-label="Schließen" onclick="document.getElementById('chatBubble').style.display='none'">&times;</button>
+</div>
+
+<script>
+  // HIER DEINE ECHTE KONTAKT-EMAIL EINTRAGEN:
+  const KONTAKT_EMAIL = "kontakt@auftragsradar.de";
+  document.getElementById("footerMail").href = "mailto:" + KONTAKT_EMAIL;
+  document.getElementById("footerMail").textContent = KONTAKT_EMAIL;
+
+  // Scroll Reveal
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+
+  // Laptop UI Tabs
+  document.querySelectorAll(".app-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const t = btn.getAttribute("data-tab");
+      document.querySelectorAll(".app-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".ui-panel").forEach(function (p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("ui-" + t).classList.add("active");
+    });
+  });
+
+  // Billing Toggle (Monthly default: 15 / 29 / 79 | Yearly: 12 / 25 / 65)
+  document.querySelectorAll(".bill-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const cycle = btn.getAttribute("data-cycle");
+      document.querySelectorAll(".bill-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".price-val").forEach(function (el) {
+        el.innerHTML = el.getAttribute("data-" + cycle) + " &euro;";
+      });
+      document.getElementById("billHint").textContent = cycle === "yearly"
+        ? "Langfristig sparen • Jährliche Abrechnung, alle Preise zzgl. MwSt. (B2B)"
+        : "Maximale Flexibilität • Monatlich kündbar, alle Preise zzgl. MwSt. (B2B)";
+    });
+  });
+
+  function waehleTarif(wert) {
+    const sel = document.getElementById("modus");
+    if (sel) sel.value = wert;
+  }
+
+  function baueAnfrageText() {
+    const firma = document.getElementById("firma").value.trim() || "-";
+    const name = document.getElementById("name").value.trim() || "-";
+    const modus = document.getElementById("modus").value;
+    const gewerk = document.getElementById("gewerk").value;
+    const region = document.getElementById("region").value.trim() || "-";
+    const email = document.getElementById("email").value.trim() || "-";
+    return [
+      "Hallo AuftragsRadar-Team,",
+      "",
+      "bitte senden Sie uns eine kostenlose 7-Tage-Kostprobe:",
+      "",
+      "Firma: " + firma,
+      "Ansprechpartner: " + name,
+      "Gewünschter Tarif: " + modus,
+      "Gewerk: " + gewerk,
+      "Region / PLZ: " + region,
+      "Geschäftliche E-Mail: " + email,
+      "",
+      "Viele Grüße",
+      name
+    ].join("\n");
+  }
+
+  document.getElementById("leadForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const modus = document.getElementById("modus").value;
+    const gewerk = document.getElementById("gewerk").value;
+    const region = document.getElementById("region").value.trim();
+    const subject = encodeURIComponent("7-Tage-Kostprobe (" + modus + "): " + gewerk + " – " + region);
+    const body = encodeURIComponent(baueAnfrageText());
+    window.location.href = "mailto:" + KONTAKT_EMAIL + "?subject=" + subject + "&body=" + body;
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    const fb = document.getElementById("copyFeedback");
+    navigator.clipboard.writeText(baueAnfrageText()).then(function () {
+      fb.textContent = "Anfrage kopiert! Einfach per E-Mail an " + KONTAKT_EMAIL + " senden.";
+      fb.style.display = "block";
+    });
+  });
+</script>
+
+</body>
+</html>
